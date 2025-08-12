@@ -1,17 +1,6 @@
 name: Publish Pacstall Docker Images
 
-on:
-  workflow_dispatch:
-    inputs:
-      vertag:
-        description: 'Version Tag'
-        required: false
-  push:
-    branches:
-      - develop
-      - master
-    tags:
-      - '*'
+on: push
 env:
   INPUT_VERTAG: ${{ github.event.inputs.vertag }}
   REGISTRY: ghcr.io
@@ -64,7 +53,7 @@ jobs:
             platform: "linux/arm64"
             runner: "ubuntu-24.04-arm"
       fail-fast: true
-    runs-on: ${{ matrix.runner }}
+    runs-on: puzl-ubuntu-latest
     permissions:
       contents: read
       packages: write
@@ -119,7 +108,8 @@ jobs:
           file: ./${{ env.BUILT_DOCKFILE }}
           platforms: ${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
-          outputs: type=image,name=${{ env.REGISTRY_IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          outputs: type=image,name=${{ env.REGISTRY_IMAGE 
+            }},push-by-digest=true,name-canonical=true,push=true
 
       - name: Export digest
         run: |
@@ -138,9 +128,10 @@ jobs:
   merge:
     strategy:
       matrix:
-        OS: ["ubuntu:latest", "ubuntu:devel", "ubuntu:rolling", "debian:stable", "debian:testing", "debian:unstable"]
+        OS: ["ubuntu:latest", "ubuntu:devel", "ubuntu:rolling", "debian:stable", "debian:testing",
+          "debian:unstable"]
       fail-fast: true
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: [build]
     steps:
       - name: Load envars
